@@ -1,43 +1,32 @@
-use std::{collections::HashMap, hash::RandomState, ops::Add};
+use std::cmp::Reverse;
 
 use itertools::Itertools;
 use rustc_hash::FxHashMap;
 
-fn base(input: &str) -> Vec<(String, i64)> {
-    let rows = input.split("\n").collect::<Vec<_>>();
-
-    let s = RandomState::new();
-
-    rows.iter()
-        .fold(HashMap::with_hasher(s), |mut p: HashMap<String, i64>, c| {
-            if !c.trim().is_empty() {
-                *p.entry(c.to_owned().to_owned()).or_default() += 1_i64;
-            }
+fn base<F, K>(input: &str, f: F) -> u64
+where
+    F: FnMut(&(u64, i64)) -> K,
+    K: Ord,
+{
+    input
+        .lines()
+        .filter_map(|l| l.trim().parse::<u64>().ok())
+        .fold(FxHashMap::default(), |mut p, c| {
+            *p.entry(c).or_default() += 1_i64;
             p
         })
         .into_iter()
-        .collect::<Vec<(String, i64)>>()
+        .k_largest_by_key(3, f)
+        .map(|v| v.0)
+        .product()
 }
 
 fn part1(input: &str) -> u64 {
-    let mut i = base(input);
-    i.sort_by_key(|a| -a.1);
-
-    i.iter()
-        .take(3)
-        .map(|v| v.0.parse().unwrap_or(1))
-        .product::<u64>()
+    base(input, |a| a.1)
 }
 
 fn part2(input: &str) -> u64 {
-    let mut i = base(input);
-
-    i.sort_by_key(|a| a.1);
-
-    i.iter()
-        .take(3)
-        .map(|v| v.0.parse().unwrap_or(1))
-        .product::<u64>()
+    base(input, |a| Reverse(a.1))
 }
 
 fn main() {
