@@ -4,3 +4,12 @@ version = "0.1.0"
 edition = "2024"
 
 [dependencies]
+itertools = "0.15"
+rustc-hash = "2"     # FxHashMap/FxHashSet, much faster than std HashMap for AoC
+
+# Debug builds are painfully slow for brute-force days; this keeps fast compiles
+# for your code but optimizes dependencies
+[profile.dev]
+opt-level = 1
+[profile.dev.package."*"]
+opt-level = 3
