@@ -5,19 +5,21 @@ use rustc_hash::FxHashMap;
 
 fn base<F, K>(input: &str, f: F) -> u64
 where
-    F: FnMut(&(u64, i64)) -> K,
+    F: FnMut(&(usize, i64)) -> K,
     K: Ord,
 {
     input
         .lines()
-        .filter_map(|l| l.trim().parse::<u64>().ok())
-        .fold(FxHashMap::default(), |mut p, c| {
-            *p.entry(c).or_default() += 1_i64;
+        .filter_map(|l| l.trim().parse::<usize>().ok())
+        .fold([0; 1000], |mut p, c| {
+            p[c] += 1_i64;
             p
         })
         .into_iter()
+        .enumerate()
+        .filter(|f| f.1 > 0)
         .k_largest_by_key(3, f)
-        .map(|v| v.0)
+        .map(|(k, _)| k as u64)
         .product()
 }
 
